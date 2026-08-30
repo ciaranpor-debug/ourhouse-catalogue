@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Dashboard</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app__header">
+        <h1>Weather Dashboard</h1>
+        <p>Search any city to view current weather and a 5-day forecast.</p>
+      </header>
+
+      <form id="search-form" class="search-form" novalidate>
+        <label for="city-input" class="search-form__label">City</label>
+        <div class="search-form__controls">
+          <input id="city-input" name="city" type="text" placeholder="e.g., Dublin" autocomplete="off" />
+          <button id="search-button" type="submit">Search</button>
+        </div>
+        <p id="status" class="status" aria-live="polite"></p>
+      </form>
+
+      <section id="weather-content" class="weather-content hidden" aria-live="polite">
+        <article class="card" id="current-weather"></article>
+        <article class="card" id="forecast"></article>
+      </section>
+    </main>
+  </body>
+</html>
