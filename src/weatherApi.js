@@ -1,14 +1,35 @@
 const GEO_API = 'https://geocoding-api.open-meteo.com/v1/search';
 const WEATHER_API = 'https://api.open-meteo.com/v1/forecast';
+const REQUEST_TIMEOUT_MS = 10000;
+
+async function fetchJson(url, failureMessage) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+
+    if (!response.ok) {
+      throw new Error(failureMessage);
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('The weather service took too long to respond. Please try again.');
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 export async function getCityCoordinates(cityName) {
-  const response = await fetch(`${GEO_API}?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`);
-
-  if (!response.ok) {
-    throw new Error('Unable to fetch city information right now.');
-  }
-
-  const data = await response.json();
+  const data = await fetchJson(
+    `${GEO_API}?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`,
+    'Unable to fetch city information right now.',
+  );
   const result = data.results?.[0];
 
   if (!result) {
@@ -25,13 +46,7 @@ export async function getCityCoordinates(cityName) {
 
 export async function getWeather(latitude, longitude) {
   const url = `${WEATHER_API}?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto`;
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error('Unable to fetch weather information right now.');
-  }
-
-  return response.json();
+  return fetchJson(url, 'Unable to fetch weather information right now.');
 }
 
 export function weatherCodeToText(code) {

@@ -64,11 +64,16 @@ function renderForecast(weatherData) {
 
   const items = dates
     .map((date, index) => {
-      const label = new Date(date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      const label = new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      });
+      const safeLabel = escapeHtml(label);
       return `
         <li>
           <div>
-            <strong>${label}</strong>
+            <strong>${safeLabel}</strong>
             <p>${weatherCodeToText(weatherCodes[index])}</p>
           </div>
           <div>
